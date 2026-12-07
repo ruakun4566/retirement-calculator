@@ -320,6 +320,22 @@
   .tip b{display:block;font-size:12px;margin-bottom:1px;color:#7fe0c0}
   .tip span{display:block;color:#dbe7f3;font-variant-numeric:tabular-nums}
 
+  /* ===== 해외 유배당 ===== */
+  .legend .ln-div{background:var(--amber)}
+  .div-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  .div-kpi{background:#f8fafc;border:1px solid var(--line-2);border-radius:12px;padding:11px 12px}
+  .div-kpi span{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.35}
+  .div-kpi b{display:block;font-size:17px;font-weight:900;letter-spacing:-.03em;margin-top:3px;font-variant-numeric:tabular-nums;line-height:1.2}
+  .div-kpi b.dg{color:var(--danger)}
+  .div-kpi em{display:block;font-size:10.5px;font-weight:600;color:var(--muted-2);font-style:normal;margin-top:2px;line-height:1.4}
+  .divtbl{margin-top:10px}
+  .divtbl tr{cursor:default}
+  .divtbl td.pos{color:var(--emerald-2)}
+  .divtbl tr.div-start td{background:#fffaf0}
+  .div-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+  .div-note b{color:#2b4058}
+  @media (max-width:520px){ .div-kpis{grid-template-columns:1fr} .divtbl th{font-size:10px} }
+
   /* ===== scenarios ===== */
   .seg{display:flex;gap:5px;overflow-x:auto;padding:4px;background:#f1f5fa;border-radius:12px;scrollbar-width:none;margin-top:2px}
   .seg::-webkit-scrollbar{display:none}
@@ -567,6 +583,8 @@
     .rp-chart svg{display:block;width:100%;height:auto}
     .rp-legend{display:flex;gap:4.4mm;font-size:7.8pt;color:#64748b;font-weight:800;margin-bottom:.8mm}
     .rp-legend i{display:inline-block;width:5.6mm;height:1mm;border-radius:2px;margin-right:1.4mm;vertical-align:middle}
+    .rp-divnote{margin-top:1.6mm;font-size:8pt;color:#5b7191;font-weight:700;line-height:1.45}
+    .rp-divnote b{color:#0a1a33}
 
     .rp-ins{display:grid;grid-template-columns:repeat(3,1fr);gap:2.6mm}
     .rp-in{border:0.5pt solid #dbe3ee;border-radius:1.8mm;padding:3.1mm 3mm;background:#fff}
@@ -804,6 +822,64 @@
         <div class="hint" id="houseHint"></div>
       </div>
 
+      <!-- 해외 유배당 -->
+      <div class="group-title">해외 유배당 저축 <span class="tag">달러 배당</span></div>
+
+      <div class="field">
+        <div class="row-split">
+          <label for="divOnC" style="font-size:13px;font-weight:700;color:#2b3f58">해외 유배당 반영</label>
+          <label class="sw"><input id="divOnC" data-key="divOn" type="checkbox"><span></span></label>
+        </div>
+        <div class="hint">배당을 재투자하며 굴리는 <b>달러 배당 자산</b>을 연금과 별도로 계산합니다. 끄면 기존 결과에 영향이 없습니다.</div>
+      </div>
+
+      <div id="divFields" hidden>
+        <div class="field">
+          <div class="field-top">
+            <label for="divBalanceN">현재 보유 금액</label>
+            <div class="num-wrap"><input id="divBalanceN" data-key="divBalance" type="text" inputmode="numeric" value="0" aria-label="해외 유배당 현재 보유 금액"><span class="unit">만원</span></div>
+          </div>
+          <input data-range="divBalance" type="range" min="0" max="100000" step="100" value="0" aria-label="해외 유배당 현재 보유 금액 슬라이더">
+          <div class="hint">지금 평가금액 기준 · 평가차익은 과세하지 않고 계산합니다</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="divMonthlyN">매월 추가 납입</label>
+            <div class="num-wrap"><input id="divMonthlyN" data-key="divMonthly" type="text" inputmode="numeric" value="0" aria-label="해외 유배당 매월 추가 납입"><span class="unit">만원</span></div>
+          </div>
+          <input data-range="divMonthly" type="range" min="0" max="1000" step="5" value="0" aria-label="해외 유배당 매월 추가 납입 슬라이더">
+          <div class="hint">인출 시작 전까지만 납입 · 물가상승률만큼 늘어난다고 가정</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="divReturnN">연 기대수익률</label>
+            <div class="num-wrap"><input id="divReturnN" data-key="divReturn" type="text" inputmode="decimal" value="5" aria-label="해외 유배당 연 기대수익률"><span class="unit">%</span></div>
+          </div>
+          <input data-range="divReturn" type="range" min="0" max="12" step="0.1" value="5" aria-label="해외 유배당 연 기대수익률 슬라이더">
+          <div class="hint">배당수익률 + 주가상승률을 합친 <b>세전 연 복리</b> 가정</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="divStartN">인출 시작 나이</label>
+            <div class="num-wrap"><input id="divStartN" data-key="divStart" type="text" inputmode="numeric" value="65" aria-label="해외 유배당 인출 시작 나이"><span class="unit">세</span></div>
+          </div>
+          <input data-range="divStart" type="range" min="56" max="90" step="1" value="65" aria-label="해외 유배당 인출 시작 나이 슬라이더">
+          <div class="hint">연금 개시 시점의 자산 가치를 이 나이 기준으로 계산합니다</div>
+        </div>
+
+        <div class="field">
+          <div class="field-top">
+            <label for="divWithdrawN">매년 인출액</label>
+            <div class="num-wrap"><input id="divWithdrawN" data-key="divWithdraw" type="text" inputmode="numeric" value="0" aria-label="해외 유배당 연간 인출액"><span class="unit">만원</span></div>
+          </div>
+          <input data-range="divWithdraw" type="range" min="0" max="5000" step="10" value="0" aria-label="해외 유배당 연간 인출액 슬라이더">
+          <div class="hint" id="divWithdrawHint">월 환산 <b>0만원</b> · 인출해도 잔고가 늘면 그 차이가 복리로 쌓입니다</div>
+        </div>
+      </div>
+
       <!-- 고급 -->
       <details class="adv pro-only" id="adv">
         <summary>
@@ -875,12 +951,22 @@
       <div id="pensionBody"></div>
     </div>
 
+    <div class="card" id="divCard" hidden>
+      <div class="chart-head">
+        <h2>해외 유배당 저축</h2>
+        <div class="legend"><span><i class="ln-div"></i>해외 유배당 포함 총자산</span></div>
+      </div>
+      <p class="card-sub" id="divSub" style="margin-bottom:4px"></p>
+      <div id="divBody"></div>
+    </div>
+
     <div class="card">
       <div class="chart-head">
         <h2>연령별 자산 추이</h2>
         <div class="legend">
           <span><i class="ln-nom"></i>명목 자산</span>
           <span><i class="ln-real"></i>현재가치</span>
+          <span id="lgDiv" hidden><i class="ln-div"></i>해외 유배당 포함</span>
         </div>
       </div>
       <p class="card-sub" style="margin-bottom:2px">은퇴까지 자산이 쌓이고, 그 뒤로는 연금으로 모자란 생활비를 꺼내 쓰며 줄어드는 흐름입니다.</p>
@@ -927,6 +1013,7 @@
     <li>퇴직연금·개인연금 월 납입액은 물가상승률만큼 늘어난다고 가정했습니다(현재가치 일정).</li>
     <li>연금소득세는 국민연금·퇴직연금·개인연금 수령액에 나이별 5.5% / 4.4% / 3.3%를 적용하며, 개인연금 비과세를 선택하면 0%입니다. 주택연금은 비과세로 봅니다.</li>
     <li>주택연금 월 수령액은 한국주택금융공사 일반형(종신지급·정액형, 부부 중 연소자) 공시 예시를 바탕으로 한 <b>근사치</b>입니다. 실제 금액은 공사 예상연금조회·상담으로 확정됩니다.</li>
+    <li>해외 유배당 저축은 연금자산과 <b>별도</b>로 계산하며, 연 수익률(배당 재투자)과 물가상승률 가정으로 인출 시작 전 적립·이후 매월 인출을 시뮬레이션합니다. 인출액은 물가상승률만큼 늘고, 양도·배당소득세와 환율·수수료는 반영하지 않았습니다.</li>
     <li>수익률은 세전·수수료 미반영 연 복리, 매월 복리 기준입니다. 종합과세·건강보험료·중도인출은 반영하지 않았습니다.</li>
   </ul>
   <p>본 계산기는 참고용 시뮬레이션이며 특정 상품의 수익이나 보장을 의미하지 않습니다. 실제 설계는 상담을 통해 확정됩니다.</p>
@@ -956,7 +1043,8 @@
     irpBalance: 6000, irpMonthly: 35, irpMode: 'annuity', irpYears: 20,
     penBalance: 2500, penMonthly: 20, penTax: 'taxed',
     houseEok: 4, useHouse: false, houseStart: 70,
-    preReturn: 5, postReturn: 3.5, inflation: 2.5, taxOn: true
+    preReturn: 5, postReturn: 3.5, inflation: 2.5, taxOn: true,
+    divOn: false, divBalance: 0, divMonthly: 0, divReturn: 5, divStart: 65, divWithdraw: 0
   };
 
   var SCENARIOS = [
@@ -1024,6 +1112,12 @@
     o.houseEok = clamp(num(s.houseEok, DEFAULTS.houseEok), 0, 12);
     o.useHouse = !!s.useHouse;
     o.houseStart = Math.round(clamp(num(s.houseStart, DEFAULTS.houseStart), 55, 90));
+    o.divOn = !!s.divOn;
+    o.divBalance = clamp(num(s.divBalance, DEFAULTS.divBalance), 0, 100000);
+    o.divMonthly = clamp(num(s.divMonthly, DEFAULTS.divMonthly), 0, 1000);
+    o.divReturn = clamp(num(s.divReturn, DEFAULTS.divReturn), -5, 20);
+    o.divStart = Math.round(clamp(num(s.divStart, DEFAULTS.divStart), Math.max(age + 1, retireAge), lifeAge));
+    o.divWithdraw = clamp(num(s.divWithdraw, DEFAULTS.divWithdraw), 0, 20000);
     o.preReturn = clamp(num(s.preReturn, DEFAULTS.preReturn), -5, 20);
     o.postReturn = clamp(num(s.postReturn, DEFAULTS.postReturn), -5, 20);
     o.inflation = clamp(num(s.inflation, DEFAULTS.inflation), 0, 10);
@@ -1036,6 +1130,7 @@
     q.preReturn = q.preReturn / 100;
     q.postReturn = q.postReturn / 100;
     q.inflation = q.inflation / 100;
+    q.divReturn = q.divReturn / 100;
     q.extraAnnuity = clamp(num(s.extraAnnuity, 0), 0, 500); // 시나리오: 추가 종신연금(만원/월, 명목)
     return q;
   }
@@ -1197,6 +1292,78 @@
     };
   }
 
+  /** 해외 유배당 저축 — 인출 시작 전 적립, 이후 매월 인출, 남은 잔고는 수익률로 복리 운용 */
+  function simulateDividend(p) {
+    var out = {
+      on: false, series: [], yearly: [], startAge: p.divStart,
+      valueAtStart: 0, realAtStart: 0,
+      annualWithdraw: 0, monthlyWithdraw: 0, withdrawToday: p.divWithdraw,
+      endBalance: 0, endReal: 0, depletedAge: null,
+      contributed: 0, paidIn: p.divBalance, returnPct: p.divReturn * 100
+    };
+    if (!p.divOn || !(p.divBalance > 0 || p.divMonthly > 0)) return out;
+    out.on = true;
+
+    var months = Math.round((p.lifeAge - p.age) * 12);
+    var startM = Math.round((p.divStart - p.age) * 12);
+    if (startM < 0) startM = 0;
+    var rM = Math.pow(1 + p.divReturn, 1 / 12) - 1;
+    var gM = Math.pow(1 + p.inflation, 1 / 12);
+
+    var bal = p.divBalance;
+    var inflF = 1;
+    var yStart = bal, yWithdraw = 0, yContrib = 0;
+
+    out.series.push({ age: p.age, balance: bal });
+    if (startM === 0) {
+      out.valueAtStart = bal;
+      out.realAtStart = bal;
+      out.annualWithdraw = p.divWithdraw;
+      out.monthlyWithdraw = p.divWithdraw / 12;
+    }
+
+    for (var m = 1; m <= months; m++) {
+      inflF *= gM;
+      bal *= (1 + rM);
+
+      if (m <= startM) {
+        var add = p.divMonthly * inflF;
+        bal += add;
+        out.contributed += add;
+        yContrib += add;
+        if (m === startM) {
+          out.valueAtStart = bal;
+          out.realAtStart = bal / inflF;
+          out.annualWithdraw = p.divWithdraw * inflF;
+          out.monthlyWithdraw = out.annualWithdraw / 12;
+        }
+      } else {
+        var w = p.divWithdraw * inflF / 12;
+        yWithdraw += w;
+        bal -= w;
+        if (bal <= 0) {
+          bal = 0;
+          if (out.depletedAge === null && p.divWithdraw > 0) out.depletedAge = p.age + m / 12;
+        }
+      }
+
+      if (m % 12 === 0) {
+        out.series.push({ age: p.age + m / 12, balance: bal });
+        out.yearly.push({
+          age: p.age + m / 12, start: yStart, end: bal,
+          withdraw: yWithdraw, contrib: yContrib,
+          yoy: yStart > 0 ? (bal - yStart) / yStart : null,
+          draw: m > startM
+        });
+        yStart = bal; yWithdraw = 0; yContrib = 0;
+      }
+    }
+
+    out.endBalance = bal;
+    out.endReal = bal / Math.pow(1 + p.inflation, months / 12);
+    return out;
+  }
+
   function lastsTo(p, overrides) {
     var q = {};
     for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) q[k] = p[k];
@@ -1238,7 +1405,8 @@
     DEFAULTS: DEFAULTS, SCENARIOS: SCENARIOS,
     sanitize: sanitize, toModel: toModel, applyScenario: applyScenario,
     simulate: simulate, solveSaving: solveSaving, solveMaxLiving: solveMaxLiving,
-    housePensionMonthly: housePensionMonthly, pensionTaxRate: pensionTaxRate
+    housePensionMonthly: housePensionMonthly, pensionTaxRate: pensionTaxRate,
+    simulateDividend: simulateDividend
   };
   if (typeof globalThis !== 'undefined') globalThis.RetirementCalc = API;
 
@@ -1288,8 +1456,9 @@
   var FIELD_KEYS = ['age', 'retireAge', 'lifeAge', 'assets', 'saving', 'living',
     'npMonthly', 'npStart', 'irpBalance', 'irpMonthly', 'irpMode', 'irpYears',
     'penBalance', 'penMonthly', 'penTax', 'houseEok', 'useHouse', 'houseStart',
-    'preReturn', 'postReturn', 'inflation', 'taxOn'];
-  var DECIMAL = { preReturn: 1, postReturn: 1, inflation: 1, houseEok: 1 };
+    'preReturn', 'postReturn', 'inflation', 'taxOn',
+    'divOn', 'divBalance', 'divMonthly', 'divReturn', 'divStart', 'divWithdraw'];
+  var DECIMAL = { preReturn: 1, postReturn: 1, inflation: 1, houseEok: 1, divReturn: 1 };
 
   function trimNum(v) { return String(Math.round(v * 10) / 10); }
 
@@ -1328,8 +1497,13 @@
   function syncRanges() {
     var rRet = document.querySelector('[data-range="retireAge"]');
     var rLife = document.querySelector('[data-range="lifeAge"]');
+    var rDiv = document.querySelector('[data-range="divStart"]');
     if (rRet) { rRet.min = String(state.age + 1); }
     if (rLife) { rLife.min = String(state.retireAge + 1); }
+    if (rDiv) {
+      rDiv.min = String(Math.max(state.age + 1, state.retireAge));
+      rDiv.max = String(state.lifeAge);
+    }
   }
 
   function bindField(key) {
@@ -1412,6 +1586,12 @@
   var elHouseHint = document.getElementById('houseHint');
   var elModeHint = document.getElementById('modeHint');
   var elReport = document.getElementById('reportSheet');
+  var elDivCard = document.getElementById('divCard');
+  var elDivBody = document.getElementById('divBody');
+  var elDivSub = document.getElementById('divSub');
+  var elDivFields = document.getElementById('divFields');
+  var elDivHint = document.getElementById('divWithdrawHint');
+  var elLgDiv = document.getElementById('lgDiv');
 
   function ratioClass(pct) { return pct >= 80 ? '' : pct >= 50 ? 'warn' : 'bad'; }
 
@@ -1626,6 +1806,57 @@
     return out;
   }
 
+  /* --------------------------- 해외 유배당 --------------------------- */
+  function divKpiHtml(label, value, sub, danger) {
+    return '<div class="div-kpi"><span>' + label + '</span>' +
+      '<b class="' + (danger ? 'dg' : '') + '">' + value + '</b>' +
+      '<em>' + sub + '</em></div>';
+  }
+
+  function renderDiv(p, dv) {
+    if (!elDivCard) return;
+    elDivCard.hidden = !dv.on;
+    if (!dv.on) { if (elDivBody) elDivBody.innerHTML = ''; return; }
+
+    var depleted = dv.depletedAge !== null && dv.depletedAge < p.lifeAge - 0.01;
+    if (elDivSub) {
+      elDivSub.innerHTML = '배당을 재투자하는 <b>달러 배당 자산</b>을 연금과 별도로 굴린 흐름입니다. 납입 원금 <b>' +
+        fmtMoney(dv.paidIn + dv.contributed) + '</b> · 인출액은 물가상승률만큼 매년 늘어납니다.';
+    }
+
+    var endSub = depleted
+      ? Math.floor(dv.depletedAge) + '세에 잔고 소진'
+      : p.lifeAge + '세까지 유지 · 현재가치 <b>' + fmtMoney(dv.endReal) + '</b>';
+
+    var h = '<div class="div-kpis">' +
+      divKpiHtml('인출 시작(' + p.divStart + '세) 가치', fmtMoney(dv.valueAtStart), '오늘 돈 ' + fmtMoney(dv.realAtStart)) +
+      divKpiHtml('매년 인출액', fmtMoney(dv.annualWithdraw), '월 ' + fmtMoney(dv.monthlyWithdraw) + ' · 오늘 돈 연 ' + fmtMoney(p.divWithdraw)) +
+      divKpiHtml(p.lifeAge + '세 잔고', depleted ? '소진' : fmtMoney(dv.endBalance), endSub, depleted) +
+      '</div>';
+
+    var rows = '';
+    for (var i = 0; i < dv.yearly.length; i++) {
+      var y = dv.yearly[i];
+      if (y.age < p.divStart - 1e-9) continue;
+      var isFirst = Math.abs(y.age - p.divStart) < 1e-9;
+      if (!isFirst && y.age !== p.lifeAge && Math.abs(y.age % 5) > 1e-9) continue;
+      var yoy = (y.yoy === null) ? '—' : ((y.yoy >= 0 ? '+' : '') + pctNum(y.yoy * 100) + '%');
+      rows += '<tr' + (isFirst ? ' class="div-start"' : '') + '>' +
+        '<td>' + Math.round(y.age) + '세' + (isFirst ? ' · 시작' : '') + '</td>' +
+        '<td>' + (isFirst ? '—' : fmtMan(y.withdraw)) + '</td>' +
+        '<td>' + fmtMan(y.end) + '</td>' +
+        '<td class="' + (y.yoy !== null && y.yoy >= 0 ? 'pos' : '') + '">' + yoy + '</td>' +
+        '</tr>';
+    }
+    h += '<div class="tbl-wrap"><table class="cmp divtbl"><thead><tr>' +
+      '<th>나이</th><th>연 인출</th><th>연말 잔고</th><th>전년 대비</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    h += '<div class="div-note">연 수익률 <b>' + pctNum(dv.returnPct) + '%</b> 복리 가정 · 인출은 매월 나누어 반영 · 표는 5년 간격' +
+      (depleted ? ' · <b>' + Math.floor(dv.depletedAge) + '세</b>에 잔고가 소진됩니다' : '') +
+      '. 세금·환율·수수료는 반영하지 않았습니다.</div>';
+    elDivBody.innerHTML = h;
+  }
+
   /* --------------------------- 차트 --------------------------- */
   function niceMax(v) {
     if (!(v > 0)) return 1;
@@ -1645,9 +1876,10 @@
     return fmtInt(v) + '만';
   }
 
-  function renderChart(p, r) {
+  function renderChart(p, r, dv) {
     var host = document.getElementById('chart');
     if (!host) return;
+    var showDiv = !!(dv && dv.on);
     var W = Math.max(260, Math.round(host.clientWidth || 640));
     var narrow = W < 520;
     var H = narrow ? 230 : 306;
@@ -1655,8 +1887,13 @@
     var x0 = pad.l, x1 = W - pad.r, y0 = pad.t, y1 = H - pad.b;
     var ageMin = p.age, ageMax = Math.max(p.lifeAge, p.age + 1);
 
+    function divBalAt(i) { return (showDiv && dv.series[i]) ? dv.series[i].balance : 0; }
+
     var vMax = 1;
-    for (var i = 0; i < r.series.length; i++) if (r.series[i].nominal > vMax) vMax = r.series[i].nominal;
+    for (var i = 0; i < r.series.length; i++) {
+      var top = r.series[i].nominal + divBalAt(i);
+      if (top > vMax) vMax = top;
+    }
     vMax = niceMax(vMax * 1.08);
 
     function X(a) { return x0 + ((a - ageMin) / (ageMax - ageMin)) * (x1 - x0); }
@@ -1678,10 +1915,11 @@
       xlab += '<text x="' + xx.toFixed(1) + '" y="' + (y1 + (narrow ? 15 : 17)) + '" text-anchor="middle" font-size="' + (narrow ? 9 : 10) + '" fill="#93a3b8" font-weight="600">' + a + '</text>';
     }
 
-    var nomPts = [], realPts = [];
+    var nomPts = [], realPts = [], totPts = [];
     for (var j = 0; j < r.series.length; j++) {
       nomPts.push([X(r.series[j].age), Y(r.series[j].nominal)]);
       realPts.push([X(r.series[j].age), Y(r.series[j].real)]);
+      if (showDiv) totPts.push([X(r.series[j].age), Y(r.series[j].nominal + divBalAt(j))]);
     }
     function linePath(pts) {
       var s = '';
@@ -1731,12 +1969,17 @@
     } else if (r.series.length) {
       var last = r.series[r.series.length - 1];
       marks += '<circle cx="' + X(last.age).toFixed(1) + '" cy="' + Y(last.nominal).toFixed(1) + '" r="3.5" fill="#0fae7d" stroke="#fff" stroke-width="2"/>';
+      if (showDiv && totPts.length) {
+        var lastTot = totPts[totPts.length - 1];
+        marks += '<circle cx="' + lastTot[0].toFixed(1) + '" cy="' + lastTot[1].toFixed(1) + '" r="3.2" fill="#d98a0b" stroke="#fff" stroke-width="1.8"/>';
+      }
     }
 
     var hover = '<g id="hoverG" style="display:none">' +
       '<line x1="0" y1="' + y0 + '" x2="0" y2="' + y1 + '" stroke="#7d94b0" stroke-width="1" stroke-dasharray="3 3"/>' +
       '<circle r="4" fill="#0fae7d" stroke="#fff" stroke-width="2"/>' +
       '<circle r="3.5" fill="#2f6feb" stroke="#fff" stroke-width="1.6"/>' +
+      (showDiv ? '<circle r="3.5" fill="#d98a0b" stroke="#fff" stroke-width="1.6"/>' : '') +
       '</g>';
 
     var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="나이별 자산 추이 차트">' +
@@ -1744,6 +1987,7 @@
       '<path d="' + areaPath + '" fill="url(#gArea)"/>' +
       '<path d="' + linePath(realPts) + '" fill="none" stroke="#2f6feb" stroke-width="1.6" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.85"/>' +
       '<path d="' + linePath(nomPts) + '" fill="none" stroke="#0fae7d" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+      (showDiv ? '<path d="' + linePath(totPts) + '" fill="none" stroke="#d98a0b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
       marks + hover +
       '</svg><div class="tip" id="chartTip"></div>';
 
@@ -1755,6 +1999,7 @@
     var hLine = hg.querySelector('line');
     var cNom = hg.querySelectorAll('circle')[0];
     var cReal = hg.querySelectorAll('circle')[1];
+    var cDiv = showDiv ? hg.querySelectorAll('circle')[2] : null;
 
     function showAt(clientX) {
       var rect = svgEl.getBoundingClientRect();
@@ -1762,10 +2007,10 @@
       var px2 = (clientX - rect.left) * (W / rect.width);
       var age = ageMin + ((px2 - x0) / (x1 - x0)) * (ageMax - ageMin);
       age = Math.max(ageMin, Math.min(ageMax, age));
-      var best = r.series[0], bd = 1e9;
+      var best = r.series[0], bd = 1e9, bi = 0;
       for (var k = 0; k < r.series.length; k++) {
         var dd = Math.abs(r.series[k].age - age);
-        if (dd < bd) { bd = dd; best = r.series[k]; }
+        if (dd < bd) { bd = dd; best = r.series[k]; bi = k; }
       }
       if (!best) return;
       var hx = X(best.age);
@@ -1773,9 +2018,14 @@
       hLine.setAttribute('x1', hx); hLine.setAttribute('x2', hx);
       cNom.setAttribute('cx', hx); cNom.setAttribute('cy', Y(best.nominal));
       cReal.setAttribute('cx', hx); cReal.setAttribute('cy', Y(best.real));
+      if (cDiv) {
+        var dTot = best.nominal + divBalAt(bi);
+        cDiv.setAttribute('cx', hx); cDiv.setAttribute('cy', Y(dTot));
+      }
       tip.innerHTML = '<b>' + Math.round(best.age) + '세</b>' +
         '<span>명목 ' + fmtMoney(best.nominal) + '</span>' +
-        '<span>현재가치 ' + fmtMoney(best.real) + '</span>';
+        '<span>현재가치 ' + fmtMoney(best.real) + '</span>' +
+        (showDiv ? '<span style="color:#f4c36b">유배당 포함 ' + fmtMoney(best.nominal + divBalAt(bi)) + '</span>' : '');
       tip.style.left = Math.max(62, Math.min(W - 62, hx)) + 'px';
       tip.style.top = Math.max(26, Y(best.nominal) - 4) + 'px';
       tip.classList.add('on');
@@ -1909,14 +2159,20 @@
     return '<div class="rp-cond"><span>' + label + '</span><b>' + val + '</b></div>';
   }
 
-  function reportChartSvg(p, r) {
+  function reportChartSvg(p, r, dv) {
     var W = 860, H = 212;
     var pad = { l: 46, r: 10, t: 18, b: 20 };
     var x0 = pad.l, x1 = W - pad.r, y0 = pad.t, y1 = H - pad.b;
     var ageMin = p.age, ageMax = Math.max(p.lifeAge, p.age + 1);
+    var showDiv = !!(dv && dv.on);
+
+    function divBalAt(i) { return (showDiv && dv.series[i]) ? dv.series[i].balance : 0; }
 
     var vMax = 1;
-    for (var i = 0; i < r.series.length; i++) if (r.series[i].nominal > vMax) vMax = r.series[i].nominal;
+    for (var i = 0; i < r.series.length; i++) {
+      var top = r.series[i].nominal + divBalAt(i);
+      if (top > vMax) vMax = top;
+    }
     vMax = niceMax(vMax * 1.08);
 
     function X(a) { return x0 + ((a - ageMin) / (ageMax - ageMin)) * (x1 - x0); }
@@ -1936,10 +2192,11 @@
       xlab += '<text x="' + xx.toFixed(1) + '" y="' + (y1 + 14) + '" text-anchor="middle" font-size="9" fill="#93a3b8" font-weight="600">' + a + '세</text>';
     }
 
-    var nomPts = [], realPts = [];
+    var nomPts = [], realPts = [], totPts = [];
     for (var j = 0; j < r.series.length; j++) {
       nomPts.push([X(r.series[j].age), Y(r.series[j].nominal)]);
       realPts.push([X(r.series[j].age), Y(r.series[j].real)]);
+      if (showDiv) totPts.push([X(r.series[j].age), Y(r.series[j].nominal + divBalAt(j))]);
     }
     function linePath(pts) {
       var s = '';
@@ -1987,11 +2244,12 @@
       '<path d="' + areaPath + '" fill="url(#rpArea)"/>' +
       '<path d="' + linePath(realPts) + '" fill="none" stroke="#2f6feb" stroke-width="1.5" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.85"/>' +
       '<path d="' + linePath(nomPts) + '" fill="none" stroke="#0fae7d" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>' +
+      (showDiv ? '<path d="' + linePath(totPts) + '" fill="none" stroke="#d98a0b" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>' : '') +
       marks +
       '</svg>';
   }
 
-  function reportHtml(p, r, solved, maxLiving) {
+  function reportHtml(p, r, solved, maxLiving, dv) {
     var isLite = (mode === 'lite');
     var ratioPct = isFinite(r.prepRatio) ? Math.min(999, Math.round(r.prepRatio * 100)) : 100;
     var depleted = r.depletedAge !== null && r.depletedAge < p.lifeAge - 0.01;
@@ -2121,10 +2379,20 @@
       '<div class="rp-cash-note">' + cashNote + '</div></div>';
 
     /* ⑥ 자산 추이 */
-    h += '<div class="rp-sec"><h2><i>3</i>연령별 자산 추이 <small>실선 명목 자산 · 점선 현재가치</small></h2>' +
+    var divNote = '';
+    if (dv && dv.on) {
+      var dDep = dv.depletedAge !== null && dv.depletedAge < p.lifeAge - 0.01;
+      divNote = '<div class="rp-divnote">해외 유배당(연 수익률 ' + pctNum(dv.returnPct) + ') · ' + p.divStart + '세 <b>' +
+        fmtMoney(dv.valueAtStart) + '</b> → 매년 <b>' + fmtMoney(dv.annualWithdraw) + '</b> 인출 → ' +
+        (dDep ? '<b>' + Math.floor(dv.depletedAge) + '세 잔고 소진</b>' : p.lifeAge + '세 <b>' + fmtMoney(dv.endBalance) + '</b> 유지') +
+        '</div>';
+    }
+    h += '<div class="rp-sec"><h2><i>3</i>연령별 자산 추이 <small>실선 명목 자산 · 점선 현재가치' + (dv && dv.on ? ' · 주황 해외 유배당 포함' : '') + '</small></h2>' +
       '<div class="rp-chart">' +
-        '<div class="rp-legend"><span><i style="background:#0fae7d"></i>명목 자산</span><span><i style="background:#2f6feb"></i>현재가치</span></div>' +
-        reportChartSvg(p, r) +
+        '<div class="rp-legend"><span><i style="background:#0fae7d"></i>명목 자산</span><span><i style="background:#2f6feb"></i>현재가치</span>' +
+          (dv && dv.on ? '<span><i style="background:#d98a0b"></i>해외 유배당 포함</span>' : '') +
+        '</div>' +
+        reportChartSvg(p, r, dv) + divNote +
       '</div></div>';
 
     /* ⑦ 상담 포인트 */
@@ -2160,7 +2428,6 @@
         '<span class="sub">든든한 금융파트너스 · 전경일 대표</span></div></div>' +
       '<div class="rp-foot-r">' +
         (isLite ? '퇴직·개인·주택연금까지 반영한 정밀 진단은 카카오톡 채널로 문의하세요.<br>' : '') +
-        '연금 비교 웹앱 · ruakun4566.github.io/pension-comparison-app<br>' +
         '참고용 시뮬레이션이며 특정 상품의 수익·보장을 의미하지 않습니다. 실제 설계는 상담으로 확정됩니다.' +
       '</div>' +
     '</div>';
@@ -2181,6 +2448,7 @@
 
     var r = simulate(p);
     var solved = solveSaving(p);
+    var div = simulateDividend(p);
     var maxLiving = null;
     if (solved.feasible && solved.required !== null && solved.required <= p.saving + 0.5) {
       maxLiving = solveMaxLiving(p);
@@ -2191,8 +2459,12 @@
     elPension.innerHTML = pensionHtml(p, r);
     elInsights.innerHTML = insightsHtml(p, r);
     elCta.innerHTML = ctaHtml(mode, r);
-    if (elReport) elReport.innerHTML = reportHtml(p, r, solved, maxLiving);
-    renderChart(p, r);
+    if (elReport) elReport.innerHTML = reportHtml(p, r, solved, maxLiving, div);
+    if (elDivFields) elDivFields.hidden = !p.divOn;
+    if (elDivHint) elDivHint.innerHTML = '월 환산 <b>' + fmtMoney(p.divWithdraw / 12) + '</b> · 오늘 돈 기준 · 인출해도 잔고가 늘면 그 차이가 복리로 쌓입니다';
+    if (elLgDiv) elLgDiv.hidden = !div.on;
+    renderDiv(p, div);
+    renderChart(p, r, div);
     renderCompare(baseModel);
     renderSticky(p, r, solved);
 
