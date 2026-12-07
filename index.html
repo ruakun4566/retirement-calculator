@@ -329,7 +329,7 @@
   .div-kpi b.dg{color:var(--danger)}
   .div-kpi em{display:block;font-size:10.5px;font-weight:600;color:var(--muted-2);font-style:normal;margin-top:2px;line-height:1.4}
   .divtbl{margin-top:10px}
-  .divtbl tr{cursor:default}
+  .cmp.divtbl tr{cursor:default}
   .divtbl td.pos{color:var(--emerald-2)}
   .divtbl tr.div-start td{background:#fffaf0}
   .div-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
@@ -1820,8 +1820,8 @@
 
     var depleted = dv.depletedAge !== null && dv.depletedAge < p.lifeAge - 0.01;
     if (elDivSub) {
-      elDivSub.innerHTML = '배당을 재투자하는 <b>달러 배당 자산</b>을 연금과 별도로 굴린 흐름입니다. 납입 원금 <b>' +
-        fmtMoney(dv.paidIn + dv.contributed) + '</b> · 인출액은 물가상승률만큼 매년 늘어납니다.';
+      elDivSub.innerHTML = '배당을 재투자하는 <b>달러 배당 자산</b>을 연금과 별도로 굴린 흐름입니다. 투입 원금 <b>' +
+        fmtMoney(dv.paidIn + dv.contributed) + '</b>(지금 보유 + 추가 납입) · 인출액은 물가상승률만큼 매년 늘어납니다.';
     }
 
     var endSub = depleted
@@ -2382,8 +2382,8 @@
     var divNote = '';
     if (dv && dv.on) {
       var dDep = dv.depletedAge !== null && dv.depletedAge < p.lifeAge - 0.01;
-      divNote = '<div class="rp-divnote">해외 유배당(연 수익률 ' + pctNum(dv.returnPct) + ') · ' + p.divStart + '세 <b>' +
-        fmtMoney(dv.valueAtStart) + '</b> → 매년 <b>' + fmtMoney(dv.annualWithdraw) + '</b> 인출 → ' +
+      divNote = '<div class="rp-divnote">해외 유배당(연 수익률 ' + pctNum(dv.returnPct) + '%) · ' + p.divStart + '세 <b>' +
+        fmtMoney(dv.valueAtStart) + '</b> → 연 <b>' + fmtMoney(dv.annualWithdraw) + '</b>(월 ' + fmtMoney(dv.monthlyWithdraw) + ') 인출 → ' +
         (dDep ? '<b>' + Math.floor(dv.depletedAge) + '세 잔고 소진</b>' : p.lifeAge + '세 <b>' + fmtMoney(dv.endBalance) + '</b> 유지') +
         '</div>';
     }
