@@ -1453,6 +1453,30 @@
   var KAKAO_URL = 'http://pf.kakao.com/_QZdWX';
   var PENSION_APP = 'https://ruakun4566.github.io/pension-comparison-app/';
 
+  /* ── URL 쿼리 자동 입력 (2026-12-29) ─────────────────────────────
+     피클 데일리 「은퇴자산계산기 자동 입력」에서 숫자만 담아 연다.
+     ?age=&retireAge=&lifeAge=&assets=&saving=&living=&npMonthly=&npStart=&irpBalance=&irpMonthly=&penBalance=&penMonthly=
+     (이름·생년월일 등은 주소에 담지 않는다) */
+  var QUERY_KEYS = ['age', 'retireAge', 'lifeAge', 'assets', 'saving', 'living', 'npMonthly', 'npStart', 'irpBalance', 'irpMonthly', 'penBalance', 'penMonthly'];
+  function applyQueryParams() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var any = false;
+      for (var i = 0; i < QUERY_KEYS.length; i++) {
+        var k = QUERY_KEYS[i];
+        if (!q.has(k)) continue;
+        var v = num(q.get(k), NaN);
+        if (!isFinite(v)) continue;
+        state[k] = v; any = true;
+      }
+      if (any) {
+        var s = sanitize(state);
+        for (var j = 0; j < QUERY_KEYS.length; j++) if (typeof s[QUERY_KEYS[j]] === 'number') state[QUERY_KEYS[j]] = s[QUERY_KEYS[j]];
+      }
+      return any;
+    } catch (e) { return false; }
+  }
+
   var FIELD_KEYS = ['age', 'retireAge', 'lifeAge', 'assets', 'saving', 'living',
     'npMonthly', 'npStart', 'irpBalance', 'irpMonthly', 'irpMode', 'irpYears',
     'penBalance', 'penMonthly', 'penTax', 'houseEok', 'useHouse', 'houseStart',
@@ -2106,6 +2130,30 @@
       '<div class="sb"><span>추가 저축</span><b>' + (extra === null ? '—' : (extra < 0.5 ? '없음' : (extra > 500 ? '500만+' : '+' + fmtShort(extra)))) + '</b></div>';
   }
 
+  /* ── 🔗 피클 데일리 연동용 요약 저장 (2026-12-29) ──────────────────
+     같은 오리진(ruakun4566.github.io)의 localStorage 에 마지막 계산 요약을 남긴다.
+     피클 데일리 ④ 전/후 & 은퇴 연동 화면이 이 값을 읽어 “계산기에서 마지막 계산” 을 보여준다.
+     값은 만원 단위 · 이름 같은 개인정보는 저장하지 않는다. */
+  var SUMMARY_KEY = 'pickle-retire-calc-summary-v1';
+  function saveSummaryToStorage(p, r, solved) {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      var depleted = r.depletedAge !== null && r.depletedAge < p.lifeAge - 0.01;
+      var extra = (solved && solved.feasible && solved.required !== null) ? Math.max(0, solved.required - p.saving) : null;
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      var atText = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      localStorage.setItem(SUMMARY_KEY, JSON.stringify({
+        at: d.getTime(), atText: atText, mode: mode,
+        prepRatio: isFinite(r.prepRatio) ? r.prepRatio : 0, retireAge: p.retireAge,
+        retireNominal: r.retireNominal, retireReal: r.retireReal, requiredCorpus: r.requiredCorpus,
+        depletedAge: depleted ? r.depletedAge : null, finalReal: r.finalReal,
+        gapReal: r.atStable.real.gap, coverPct: r.coverPct, extraSaving: extra,
+        inputs: { age: p.age, retireAge: p.retireAge, lifeAge: p.lifeAge, assets: p.assets, saving: p.saving, living: p.living, npMonthly: p.npMonthly, npStart: p.npStart }
+      }));
+    } catch (e) { /* 저장 공간 부족·차단은 무시 */ }
+  }
+
   function ctaHtml(modeName, r) {
     var kakaoBtn = '<a class="cta-btn kakao" href="' + KAKAO_URL + '" target="_blank" rel="noopener noreferrer">' +
       '<span aria-hidden="true">💬</span> 카카오톡 채널로 상담하기</a>' +
@@ -2467,6 +2515,7 @@
     renderChart(p, r, div);
     renderCompare(baseModel);
     renderSticky(p, r, solved);
+    saveSummaryToStorage(p, r, solved);
 
     if (elHouseHint) {
       if (p.useHouse && p.houseEok > 0) {
@@ -2531,6 +2580,8 @@
 
   var btnReport = document.getElementById('btnReport');
   if (btnReport) btnReport.addEventListener('click', function () { window.print(); });
+
+  applyQueryParams();   /* 🔗 피클 데일리에서 넘긴 숫자 쿼리로 시작값 자동 입력 */
 
   for (var f = 0; f < FIELD_KEYS.length; f++) {
     bindField(FIELD_KEYS[f]);
